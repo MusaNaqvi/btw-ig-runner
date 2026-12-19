@@ -38,6 +38,13 @@ jobs:
       - name: Get the week's files from the Release
         run: python3 tools/cloud_sync.py fetch
 
+      - name: Token check (read only)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+        run: python3 tools/meta_upload.py check
+
       - name: Post the due Instagram Reel
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
