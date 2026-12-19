@@ -1,0 +1,26 @@
+{
+ "_note": "Settings for tools/yt_upload.py. Costs from developers.google.com/youtube/v3/determine_quota_cost (read 2026-12-11).",
+ "audited": true,
+ "_audited": "false = Google has not passed the API audit: uploads are locked private, so `queue` refuses real uploads. Set true only after Google's approval mail.",
+ "scope": "https://www.googleapis.com/auth/youtube",
+ "quota": {
+  "units_per_day": 10000,
+  "uploads_per_day": 100,
+  "keep_free": 500,
+  "cost": {
+   "list": 1,
+   "playlists.insert": 50,
+   "playlistItems.insert": 50,
+   "thumbnails.set": 50,
+   "videos.update": 50,
+   "commentThreads.insert": 50
+  }
+ },
+ "chunk_mib": 8,
+ "max_retries": 8,
+ "category_id": "1",
+ "language": "en",
+ "playlist_privacy": "public",
+ "test_playlist_prefix": "[test] ",
+ "processing_wait_s": 900
+}
