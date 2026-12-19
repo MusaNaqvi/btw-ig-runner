@@ -1,0 +1,21 @@
+{
+ "_note": "Settings for tools/meta_upload.py (Instagram + Facebook Page Reels). Steps: vault/Pipeline/Posting.md.",
+ "graph": "v21.0",
+ "platforms": ["ig", "fb"],
+ "_fb_page_id": "Page 'By Two Hairs' id. Empty = read FB_PAGE_ID from .env. FB posting also needs pages_manage_posts on IG_TOKEN.",
+ "fb_page_id": "",
+ "fb_page_name": "By Two Hairs",
+ "window_h": 168,
+ "_window_h": "queue posts a part once its slot is due and at most this many hours old (168 = 7 days, 2026-12-19 user: laptop off all day -> post the missed part as soon as it is back on). Older = HOLD. Part N still waits for N-1, so missed parts go up in order.",
+ "prep_min": 70,
+ "_prep_min": "Same-minute go-live: this many minutes before the slot, IG is uploaded + processed (not published) and FB is uploaded with scheduled_publish_time = slot. The 6:57 PM task publishes IG at the slot second.",
+ "golive_wait_s": 600,
+ "fb_schedule_days": 28,
+ "_fb_schedule_days": "Cloud posting step 1 (2026-12-20): > 0 = every FB Reel whose slot is within this many days goes up at once as SCHEDULED, and Facebook's own servers publish it at the slot (laptop may be off). Meta allows > 10 min and < 29 days ahead; capped at 28. 0 = old way (prep_min before the slot).",
+ "cloud": {"ig": false, "repo": "MusaNaqvi/btw-ig-runner", "grace_h": 3, "release_tag": "posting", "ahead_days": 8, "wait_slot_s": 5400},
+ "_cloud": "Cloud posting step 2 (2026-12-20): ig true = the GitHub Actions runner in `repo` (owner/name, private) posts IG at the slot; the laptop leaves IG alone until grace_h after the slot, then catches up as before (window_h). tools/cloud_sync.py moves meta-log.json and the week's files (Release `release_tag`, parts whose slot is within ahead_days).",
+ "share_to_feed": true,
+ "poll_s": 10,
+ "poll_max_s": 900,
+ "max_retries": 6
+}
