@@ -1,0 +1,9 @@
+.env
+.secrets/
+pieces/
+output/package/
+output/qc/
+output/upload/ig/
+*.mp4
+*.tmp
+__pycache__/
