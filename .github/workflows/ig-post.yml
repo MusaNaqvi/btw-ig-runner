@@ -1,0 +1,50 @@
+# Cloud posting plan step 2 (vault/Pipeline/Cloud posting plan.md in the video-gen project).
+# Posts the day's Instagram Reel at 7:00 PM PKT with the laptop off. Facebook is scheduled by Facebook itself (step 1).
+# Starts 6:30 PM PKT (GitHub cron can start late), preps the Reel, sleeps to the slot second, publishes.
+# A late or missed run is caught up by the next run or by the laptop (window_h). Never twice: meta-log.json + caption check.
+name: ig-post
+
+on:
+  schedule:
+    - cron: '30 13 * * *'      # 13:30 UTC = 6:30 PM PKT
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Dry run (no upload, no post)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write              # commit output/upload/meta-log.json back (cloud_sync.py push)
+
+concurrency:
+  group: ig-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75        # one hang never eats the 2,000 free minutes
+    env:
+      TZ: Asia/Karachi         # qc 'when' times are PKT
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ffmpeg (only for the 720p fallback)
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Get the week's files from the Release
+        run: python3 tools/cloud_sync.py fetch
+
+      - name: Post the due Instagram Reel
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+        run: python3 tools/meta_upload.py queue --ig --wait-slot ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) && '--dry' || '' }}
+
+      - name: Save meta-log.json to the repo
+        if: always()
+        run: python3 tools/cloud_sync.py push
