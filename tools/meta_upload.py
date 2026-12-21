@@ -422,7 +422,8 @@ def post_one(pkg_path, plats, dry=False, due_only=False):
         if IN_CLOUD and not CLOUD.get('ig'):
             say(f'off {key}: cloud.ig is false in meta_upload.json (the laptop posts)')
             continue
-        if pl == 'ig' and due_only and CLOUD.get('ig') and not IN_CLOUD and age < CLOUD.get('grace_h', 3):
+        # grace_h 0 (user 2026-12-21, LL6 late): the laptop posts at the slot second; the runner is the backup, backup_min later
+        if pl == 'ig' and due_only and CLOUD.get('ig') and not IN_CLOUD and 0 < CLOUD.get('grace_h', 0) and age < CLOUD['grace_h']:
             say(f'cloud {key}: the GitHub runner posts it; the laptop takes over {CLOUD.get("grace_h", 3)} h after the slot')
             continue
         prev = [k for k, v in log.items() if k.endswith('|' + pl) and v.get('season') == pkg.get('season')
@@ -448,7 +449,8 @@ def post_one(pkg_path, plats, dry=False, due_only=False):
         save()
         say(f'posting {key}: {meta.get("title")}')
         try:
-            slot = when if due_only and age < 0 else None
+            go = when + dt.timedelta(minutes=CLOUD.get('backup_min', 3)) if due_only and IN_CLOUD else when if due_only else None
+            slot = go if go and go > dt.datetime.now(dt.timezone.utc) else None
             if (post_ig if pl == 'ig' else post_fb)(meta, mp4, e, save, slot) == 'prepped':
                 continue
             e.update(state='done', when=dt.datetime.now().isoformat(timespec='seconds'))
