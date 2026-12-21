@@ -1,34 +1,6 @@
 {
- "made": "2026-12-21T21:01:09",
+ "made": "2026-12-21T21:18:47",
  "files": [
-  {
-   "rel": "output/package/s1/ll6.json",
-   "asset": "output__package__s1__ll6.json",
-   "size": 5581,
-   "mtime": 1797529005.084859,
-   "sha256": "ab518574e6cf4b493d9adc4550b4afb7007564a2f8c265a59a8e5fb972ac2723"
-  },
-  {
-   "rel": "pieces/ll6/renders/final.mp4",
-   "asset": "pieces__ll6__renders__final.mp4",
-   "size": 13056480,
-   "mtime": 1796891284.8303938,
-   "sha256": "9d1990aba424ee46a403921dffa39b0eeea91711ba5c0e3fb3521742ee434b82"
-  },
-  {
-   "rel": "output/qc/ll6.json",
-   "asset": "output__qc__ll6.json",
-   "size": 9011,
-   "mtime": 1796953893.857157,
-   "sha256": "d8a217a366dfb0a2ff36214300e5d93c9ab375aaee6c15fa8aa988bb7371063c"
-  },
-  {
-   "rel": "output/package/s1/ll6.jpg",
-   "asset": "output__package__s1__ll6.jpg",
-   "size": 131421,
-   "mtime": 1797443657.3801425,
-   "sha256": "5a055aecd916fad7eb37a065557b381776ed50613df22ab4592b99d7cf289c29"
-  },
   {
    "rel": "output/package/s1/ll7.json",
    "asset": "output__package__s1__ll7.json",
