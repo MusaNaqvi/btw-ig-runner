@@ -1,12 +1,13 @@
 # Cloud posting plan step 2 (vault/Pipeline/Cloud posting plan.md in the video-gen project).
-# Posts the day's Instagram Reel at 7:00 PM PKT with the laptop off. Facebook is scheduled by Facebook itself (step 1).
-# Starts 6:30 PM PKT (GitHub cron can start late), preps the Reel, sleeps to the slot second, publishes.
+# Backup: posts the day's Instagram Reel 3 min after the slot when the laptop (which posts at the slot) has not. Facebook is scheduled by Facebook itself (step 1).
+# GitHub starts timers hours late or never (2026-12-20: 4 h 22 min, 2026-12-21: not at all), so runs start every hour
+# from 9:17 AM PKT and the first one in reach of the slot waits for it (cloud_sync.py hold). The laptop also starts one.
 # A late or missed run is caught up by the next run or by the laptop (window_h). Never twice: meta-log.json + caption check.
 name: ig-post
 
 on:
   schedule:
-    - cron: '30 13 * * *'      # 13:30 UTC = 6:30 PM PKT
+    - cron: '17 4-17 * * *'    # 9:17 AM-10:17 PM PKT, hourly
   workflow_dispatch:
     inputs:
       dry:
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 75        # one hang never eats the 2,000 free minutes
+    timeout-minutes: 350       # hold 4.7 h + prep + publish, under GitHub's 6 h limit
     env:
       TZ: Asia/Karachi         # qc 'when' times are PKT
       GH_TOKEN: ${{ github.token }}
@@ -38,6 +39,14 @@ jobs:
       - name: Get the week's files from the Release
         run: python3 tools/cloud_sync.py fetch
 
+      - name: Wait for the slot
+        id: hold
+        run: python3 tools/cloud_sync.py hold ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) && '--dry' || '' }}
+
+      - name: Newest log and files after the wait
+        if: steps.hold.outputs.go == 'yes'
+        run: python3 tools/cloud_sync.py pull; python3 tools/cloud_sync.py fetch || true
+
       - name: Token check (read only)
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
@@ -46,6 +55,7 @@ jobs:
         run: python3 tools/meta_upload.py check
 
       - name: Post the due Instagram Reel
+        if: steps.hold.outputs.go == 'yes' || inputs.dry
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -53,5 +63,5 @@ jobs:
         run: python3 tools/meta_upload.py queue --ig --wait-slot ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) && '--dry' || '' }}
 
       - name: Save meta-log.json to the repo
-        if: always()
+        if: always() && steps.hold.outputs.go == 'yes'
         run: python3 tools/cloud_sync.py push
