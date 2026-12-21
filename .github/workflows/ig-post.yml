@@ -1,13 +1,15 @@
 # Cloud posting plan step 2 (vault/Pipeline/Cloud posting plan.md in the video-gen project).
 # Backup: posts the day's Instagram Reel 3 min after the slot when the laptop (which posts at the slot) has not. Facebook is scheduled by Facebook itself (step 1).
 # GitHub starts timers hours late or never (2026-12-20: 4 h 22 min, 2026-12-21: not at all), so runs start every hour
-# from 9:17 AM PKT and the first one in reach of the slot waits for it (cloud_sync.py hold). The laptop also starts one.
+# (every 20 min from 9:07 AM PKT since 2026-12-21) and the first one in reach of the slot waits for it (cloud_sync.py hold). The laptop also starts one.
 # A late or missed run is caught up by the next run or by the laptop (window_h). Never twice: meta-log.json + caption check.
 name: ig-post
+run-name: ig-post ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) && 'dry test' || 'real' }}   # cloud_sync.py counts only 'real' runs as backup
 
 on:
   schedule:
-    - cron: '17 4-17 * * *'    # 9:17 AM-10:17 PM PKT, hourly
+    - cron: '7,27,47 4-13 * * *'   # 9:07 AM-6:47 PM PKT, every 20 min: GitHub skips many timers, so more chances
+    - cron: '17 14-17 * * *'       # 7:17-10:17 PM PKT, hourly: catch-up
   workflow_dispatch:
     inputs:
       dry:
@@ -19,6 +21,10 @@ on:
         type: boolean
         default: false
 
+      slot_in_min:
+        description: 'Test (with Dry run): pretend the wait ends this many minutes from now'
+        type: string
+        default: ''
 permissions:
   actions: write               # cloud_sync.py relay: start the next run when the slot is too far for one job
   contents: write              # commit output/upload/meta-log.json back (cloud_sync.py push)
@@ -47,6 +53,8 @@ jobs:
       - name: Wait for the slot
         id: hold
         env:
+          SLOT_IN_MIN: ${{ inputs.slot_in_min }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # optional: lets the runner take the phone alarm back
           RELAY_TEST: ${{ inputs.relay_test }}
           RELAY_DRY: ${{ inputs.relay_test && 'true' || 'false' }}
         run: python3 tools/cloud_sync.py hold ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) && '--dry' || '' }}
@@ -75,3 +83,8 @@ jobs:
       - name: Save meta-log.json to the repo
         if: always() && steps.hold.outputs.go == 'yes'
         run: python3 tools/cloud_sync.py push
+      - name: Phone alert when this run failed
+        if: failure() && !(github.event_name == 'workflow_dispatch' && inputs.dry)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: '[ -z "$NTFY_TOPIC" ] || curl -s -o /dev/null -H "Title: Instagram backup run failed" -H "Priority: urgent" -H "Click: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" -d "The GitHub run for the Instagram Reel failed. Tap to see it." "https://ntfy.sh/$NTFY_TOPIC"'
