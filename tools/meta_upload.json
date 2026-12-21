@@ -12,7 +12,7 @@
  "golive_wait_s": 600,
  "fb_schedule_days": 28,
  "_fb_schedule_days": "Cloud posting step 1 (2026-12-20): > 0 = every FB Reel whose slot is within this many days goes up at once as SCHEDULED, and Facebook's own servers publish it at the slot (laptop may be off). Meta allows > 10 min and < 29 days ahead; capped at 28. 0 = old way (prep_min before the slot).",
- "cloud": {"ig": true, "repo": "MusaNaqvi/btw-ig-runner", "grace_h": 3, "release_tag": "posting", "ahead_days": 14, "wait_slot_s": 5400},
+ "cloud": {"ig": true, "repo": "MusaNaqvi/btw-ig-runner", "grace_h": 0, "backup_min": 3, "release_tag": "posting", "ahead_days": 14, "wait_slot_s": 5400},
  "_cloud": "Cloud posting step 2 (2026-12-20): ig true = the GitHub Actions runner in `repo` (owner/name, private) posts IG at the slot; the laptop leaves IG alone until grace_h after the slot, then catches up as before (window_h). tools/cloud_sync.py moves meta-log.json and the week's files (Release `release_tag`, parts whose slot is within ahead_days).",
  "share_to_feed": true,
  "poll_s": 10,
