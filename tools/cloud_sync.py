@@ -295,7 +295,7 @@ def fetch(B, dry):
             raise Fail(f'{bad} files bad')
 
 
-HOLD_MAX_H, PREP_MIN = 4.7, 40      # a GitHub job may run 6 h: hold + prep + publish must fit
+HOLD_MAX_H, PREP_MIN = 4.4, 60      # a GitHub job may run 6 h: hold + prep + publish must fit
 
 
 def next_wait(slots, now):
