@@ -14,8 +14,13 @@ on:
         description: 'Dry run (no upload, no post)'
         type: boolean
         default: true
+      relay_test:
+        description: 'Test: start one more dry run from inside this run'
+        type: boolean
+        default: false
 
 permissions:
+  actions: write               # cloud_sync.py relay: start the next run when the slot is too far for one job
   contents: write              # commit output/upload/meta-log.json back (cloud_sync.py push)
 
 concurrency:
@@ -41,6 +46,9 @@ jobs:
 
       - name: Wait for the slot
         id: hold
+        env:
+          RELAY_TEST: ${{ inputs.relay_test }}
+          RELAY_DRY: ${{ inputs.relay_test && 'true' || 'false' }}
         run: python3 tools/cloud_sync.py hold ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) && '--dry' || '' }}
 
       - name: Newest log and files after the wait
