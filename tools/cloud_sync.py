@@ -7,6 +7,8 @@ Stdlib + the `gh` CLI. Settings: tools/meta_upload.json "cloud".
                                         `release_tag`; only changed files go up, files no longer needed are deleted
   python tools/cloud_sync.py fetch      runner: download the Release files to their paths, check sha256, restore mtimes
   python tools/cloud_sync.py code       laptop: push changed runner files (CODE below, workflow from cloud/) to the repo
+  python tools/cloud_sync.py arm        laptop, every tick: start the backup run for a near slot, then keep the safety alarm right
+  python tools/cloud_sync.py alarm      only the safety alarm (see alarm() below)
   python tools/cloud_sync.py sync       laptop: pull + code + release (pipeline.py social step, before `queue`)
   --local DIR   test mode: a folder stands in for GitHub (DIR/repo = repo files, DIR/release = Release files)
   --dry         say what would change, change nothing
@@ -328,6 +330,8 @@ def relay(B, s):
 
 
 def ig_slots():
+    if os.environ.get('SLOT_IN_MIN'):            # workflow test: a pretend slot that many minutes from the start of the run
+        return [dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=float(os.environ['SLOT_IN_MIN']) + PREP_MIN)]
     log, out = jload(LOG, {}), []
     for p in packages():
         pkg = jload(p, {})
@@ -347,31 +351,155 @@ def hold(B, dry):
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
             f.write(f'go={"no" if s is None else "yes"}\n')
-    if s and not dry:
+    test = bool(os.environ.get('SLOT_IN_MIN'))
+    if s is not None and not dry:
+        for d in {t.astimezone(PKT).date() for t in ig_slots() if (t - dt.datetime.now(dt.timezone.utc)).total_seconds() > 0}:
+            ntfy_drop(d)                         # this run stands ready: the safety alarm for today is not needed
+    if s and (not dry or test):
         import time
         time.sleep(s)
+        say(f'hold: awake at {dt.datetime.now(PKT):%I:%M:%S %p} PKT, ready for the slot')
     r = 1 if os.environ.get('RELAY_TEST') == 'true' else relay_wait(ig_slots(), dt.datetime.now(dt.timezone.utc)) if s is None else None
     if r is not None and (not dry or os.environ.get('RELAY_TEST') == 'true'):
         relay(B, r)
 
 
+# ---------- safety alarm (2026-12-21) ----------
+# The phone alert that comes when the laptop AND GitHub are both silent. ntfy.sh keeps a delayed message on ITS server
+# (up to 3 days) and sends it at the set time unless it is taken back. So: every tick the laptop sets one alert per
+# Instagram slot of the next days, ALARM_MIN before the slot, and takes it back only when it has SEEN a real backup run
+# waiting on GitHub. Laptop off + no GitHub timer = nobody takes it back = the phone rings while there is time to press
+# "Run workflow". The runner takes it back too when the repo secret NTFY_TOPIC is set (the user sets it).
+PKT = dt.timezone(dt.timedelta(hours=5))
+ALARM_MIN, ALARM_AHEAD_H = 90, 70               # ntfy takes at most 3 days
+ALARMS = os.path.join(ROOT, 'output', 'upload', 'ig-alarms.json')
+
+
+def topic():
+    if os.environ.get('GITHUB_ACTIONS'):
+        return os.environ.get('NTFY_TOPIC', ''), 'https://ntfy.sh'
+    import notify
+    e = notify.env()
+    return e.get('NTFY_TOPIC', ''), e.get('NTFY_SERVER', 'https://ntfy.sh').rstrip('/')
+
+
+def ntfy(method, path='', data=None, headers=None):
+    import urllib.request
+    t, srv = topic()
+    if not t:
+        return False
+    for i in range(3):
+        try:
+            urllib.request.urlopen(urllib.request.Request(f'{srv}/{t}{path}', data=data, headers=headers or {}, method=method), timeout=20).read()
+            return True
+        except Exception as x:                   # never print the address: the topic is private
+            err = type(x).__name__
+            import time
+            time.sleep(3 * (i + 1))
+    say(f'alarm: ntfy did not answer ({err})')
+    return False
+
+
+def ntfy_drop(day):
+    """Take the alarm back, then look on the server that it is gone (a DELETE seconds after the POST can miss it)."""
+    import time, urllib.request
+    sid = f'ig-{day:%Y%m%d}'
+    t, srv = topic()
+    for i in range(4):
+        if not ntfy('DELETE', f'/{sid}'):
+            return False
+        time.sleep(2 * (i + 1))
+        try:
+            ls = urllib.request.urlopen(f'{srv}/{t}/json?poll=1&scheduled=1', timeout=20).read().decode().splitlines()
+        except Exception as x:
+            say(f'alarm: could not look ({type(x).__name__})'); continue
+        if not any(j.get('sequence_id') == sid and j['event'] == 'message' and j['time'] > time.time() for j in map(json.loads, ls)):
+            return True
+    say('alarm: still on the server after 4 tries')
+    return False
+
+
+def ntfy_set(slot, at):
+    url = f'https://github.com/{REPO}/actions/workflows/ig-post.yml'
+    return ntfy('POST', '', (f'Nobody is ready to post the {slot.astimezone(PKT):%I:%M %p} Reel: the laptop is silent and has seen no '
+                             'GitHub run. Turn the laptop on, or tap this, press "Run workflow", untick "Dry run" and press the '
+                             'green button. A run that is already in progress there means all is fine.').encode(),
+                {'Title': 'Instagram: no backup is ready tonight', 'Priority': 'urgent', 'Tags': 'rotating_light',
+                 'X-Sequence-ID': f'ig-{slot.astimezone(PKT):%Y%m%d}', 'Delay': str(int(at.timestamp())), 'Click': url})
+
+
+def alarm_plan(slots, now, ready, have):
+    """What to do with each slot's alarm. Pure. ready: a real backup run is waiting now. have: {day: 'set'|'off'} from the
+    last look. -> [(slot, 'set'|'off'|'now')]; 'now' = the alarm time has passed and nobody is ready."""
+    out = []
+    for t in sorted(slots):
+        left, day = (t - now).total_seconds() / 60, f'{t.astimezone(PKT):%Y%m%d}'
+        if left <= 0 or left > ALARM_AHEAD_H * 60:
+            continue
+        covered = ready and (next_wait([t], now) is not None or relay_wait([t], now) is not None)
+        want = 'off' if covered else 'set' if left > ALARM_MIN + 1 else 'now'
+        if have.get(day) != want:
+            out.append((t, want))
+    return out
+
+
+def run_ready(B):
+    """A real (not dry) backup run is running or queued."""
+    rc, out, err = B.gh('run', 'list', '-R', REPO, '-w', 'ig-post.yml', '-L', '15', '--json', 'status,displayTitle')
+    if rc:
+        raise Fail(f'run list: {err.strip()[:200]}')
+    return any(r['status'] != 'completed' and 'dry' not in r['displayTitle'] for r in json.loads(out))
+
+
+def alarm(B, dry, ready=None):
+    have = jload(ALARMS, {})
+    if ready is None:
+        try:
+            ready = run_ready(B)
+        except Fail as x:                        # GitHub does not answer: not seen = not ready
+            say(f'alarm: {x}'); ready = False
+    for t, what in alarm_plan(ig_slots(), dt.datetime.now(dt.timezone.utc), ready, have):
+        day = t.astimezone(PKT)
+        say(f'alarm: {day:%d %b} ' + {'set': f'set for {(t - dt.timedelta(minutes=ALARM_MIN)).astimezone(PKT):%I:%M %p}',
+                                      'off': 'taken back, a backup run is waiting', 'now': 'no backup run yet, sent now'}[what])
+        if dry:
+            continue
+        if what == 'now':
+            import notify
+            ok = 'ntfy' in notify.send('Instagram: no backup run', f'The {day:%I:%M %p} Reel has no GitHub backup run yet. The laptop is on and posts it itself.',
+                                       key=f'igalarm-{day:%Y%m%d}', urgent=True)
+        else:
+            ok = ntfy_drop(day) if what == 'off' else ntfy_set(t, t - dt.timedelta(minutes=ALARM_MIN))
+        if ok:
+            have[f'{day:%Y%m%d}'] = what
+    if not dry:
+        jsave(ALARMS, {k: v for k, v in have.items() if k >= f'{dt.datetime.now(PKT) - dt.timedelta(days=2):%Y%m%d}'})
+
+
 def arm(B, dry):
     """Laptop, every tick: a slot is near and no runner is waiting -> start one now (a direct start is instant), so the
-    backup stands ready even when the laptop goes off before the slot."""
+    backup stands ready even when the laptop goes off before the slot. Then the safety alarm, by what GitHub really shows."""
     S, t = ig_slots(), dt.datetime.now(dt.timezone.utc)
-    if next_wait(S, t) is None and relay_wait(S, t) is None:
-        return
-    rc, out, err = B.gh('run', 'list', '-R', REPO, '-w', 'ig-post.yml', '-L', '10', '--json', 'status')
-    if rc:
-        raise Fail(f'run list: {err}')
-    if any(r['status'] != 'completed' for r in json.loads(out)):
-        return
-    if dry:
-        say('arm: would start the backup runner'); return
-    rc, out, err = B.gh('workflow', 'run', 'ig-post.yml', '-R', REPO, '-f', 'dry=false')
-    if rc:
-        raise Fail(f'start: {err}')
-    say('arm: backup runner started')
+    ready = None
+    try:
+        near = next_wait(S, t) is not None or relay_wait(S, t) is not None
+        ready = run_ready(B)
+        if near and not ready:
+            if dry:
+                say('arm: would start the backup runner')
+            else:
+                rc, out, err = B.gh('workflow', 'run', 'ig-post.yml', '-R', REPO, '-f', 'dry=false')
+                if rc:
+                    raise Fail(f'start: {err.strip()[:200]}')
+                import time
+                for _ in range(12):              # "started" only when GitHub lists the run
+                    time.sleep(5)
+                    ready = run_ready(B)
+                    if ready:
+                        break
+                say('arm: backup runner started' if ready else 'arm: FAIL backup runner was asked for but is not on the list')
+    finally:
+        alarm(B, dry, ready=bool(ready))         # also when GitHub is down: the alarm stays set
 
 
 def main(a):
@@ -384,7 +512,7 @@ def main(a):
         if cmd == 'sync':
             pull(B, dry); code(B, dry); release(B, dry)
         else:
-            {'pull': pull, 'push': push, 'release': release, 'fetch': fetch, 'code': code, 'hold': hold, 'arm': arm}[cmd](B, dry)
+            {'pull': pull, 'push': push, 'release': release, 'fetch': fetch, 'code': code, 'hold': hold, 'arm': arm, 'alarm': alarm}[cmd](B, dry)
     except Fail as x:
         say(f'cloud_sync {cmd} FAIL: {x}')
         return 1
