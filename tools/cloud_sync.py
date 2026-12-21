@@ -295,6 +295,60 @@ def fetch(B, dry):
             raise Fail(f'{bad} files bad')
 
 
+HOLD_MAX_H, PREP_MIN = 4.7, 40      # a GitHub job may run 6 h: hold + prep + publish must fit
+
+
+def next_wait(slots, now):
+    """Seconds to wait before the Reel is prepped; 0 = one is due now; None = too far away (a later run takes it)."""
+    if not slots:
+        return None
+    s = (min(slots) - now).total_seconds() - PREP_MIN * 60
+    return 0 if s <= 0 else s if s <= HOLD_MAX_H * 3600 else None
+
+
+def ig_slots():
+    log, out = jload(LOG, {}), []
+    for p in packages():
+        pkg = jload(p, {})
+        s = pkg.get('meta', {}).get('schedule')
+        piece = os.path.basename(os.path.normpath(pkg.get('piece') or p))
+        if s and pkg.get('status') == 'PASS' and log.get(f'{piece}|ig', {}).get('state') != 'done':
+            t = dt.datetime.fromisoformat(s)
+            if (dt.datetime.now(dt.timezone.utc) - t).total_seconds() / 3600 <= CFG.get('window_h', 168):
+                out.append(t)
+    return out
+
+
+def hold(B, dry):
+    """Runner: started hours early (GitHub starts timers up to 5 h late), it sleeps here until PREP_MIN before the slot."""
+    s = next_wait(ig_slots(), dt.datetime.now(dt.timezone.utc))
+    say('hold: nothing due in this window' if s is None else f'hold: waiting {s / 60:.0f} min')
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+            f.write(f'go={"no" if s is None else "yes"}\n')
+    if s and not dry:
+        import time
+        time.sleep(s)
+
+
+def arm(B, dry):
+    """Laptop, every tick: a slot is near and no runner is waiting -> start one now (a direct start is instant), so the
+    backup stands ready even when the laptop goes off before the slot."""
+    if next_wait(ig_slots(), dt.datetime.now(dt.timezone.utc)) is None:
+        return
+    rc, out, err = B.gh('run', 'list', '-R', REPO, '-w', 'ig-post.yml', '-L', '10', '--json', 'status')
+    if rc:
+        raise Fail(f'run list: {err}')
+    if any(r['status'] != 'completed' for r in json.loads(out)):
+        return
+    if dry:
+        say('arm: would start the backup runner'); return
+    rc, out, err = B.gh('workflow', 'run', 'ig-post.yml', '-R', REPO, '-f', 'dry=false')
+    if rc:
+        raise Fail(f'start: {err}')
+    say('arm: backup runner started')
+
+
 def main(a):
     dry = '--dry' in a
     B = Local(a[a.index('--local') + 1]) if '--local' in a else GH()
@@ -305,7 +359,7 @@ def main(a):
         if cmd == 'sync':
             pull(B, dry); code(B, dry); release(B, dry)
         else:
-            {'pull': pull, 'push': push, 'release': release, 'fetch': fetch, 'code': code}[cmd](B, dry)
+            {'pull': pull, 'push': push, 'release': release, 'fetch': fetch, 'code': code, 'hold': hold, 'arm': arm}[cmd](B, dry)
     except Fail as x:
         say(f'cloud_sync {cmd} FAIL: {x}')
         return 1
