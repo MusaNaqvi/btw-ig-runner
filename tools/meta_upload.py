@@ -140,7 +140,13 @@ def caption(meta, kind):
 def wait(fn, done, bad, max_s=None):
     t0 = time.time()
     while time.time() - t0 < (max_s or CFG['poll_max_s']):
-        s = fn()
+        try:
+            s = fn()
+        except MetaError as x:                   # hourly call limit (code 4): the file is still processing, look again later
+            if '/4/' not in str(x):
+                raise
+            time.sleep(60)
+            continue
         if s in done:
             return s
         if s in bad:
