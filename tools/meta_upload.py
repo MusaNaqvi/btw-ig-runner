@@ -5,7 +5,7 @@ Settings: tools/meta_upload.json. Notes: vault/Pipeline/Posting.md, vault/Pipeli
   python tools/meta_upload.py post <package.json> [--ig] [--fb] [--dry]   post ONE part now (default: all platforms)
   python tools/meta_upload.py queue [--dry] [--ig|--fb] [--wait-slot]   post every part whose slot is due (see window_h);
         FB goes up fb_schedule_days ahead as SCHEDULED (Facebook publishes it); --wait-slot = GitHub runner, sleeps to the slot
-        cloud.ig true = the laptop leaves IG to the GitHub runner until grace_h after the slot (vault/Pipeline/Cloud posting plan.md)
+        cloud.ig true = the GitHub runner is the backup: it posts backup_min after the slot if the laptop has not (vault/Pipeline/Cloud posting plan.md)
   python tools/meta_upload.py comments [--dry]              first comment (pinned_comment + missing music credit) once per post
   python tools/meta_upload.py status                        log
 
@@ -66,7 +66,7 @@ def cloud_checkpoint():
             say(f'  checkpoint push failed: {x!r}')
 
 
-def req(method, url, params=None, token=None, data=None, headers=None):
+def req(method, url, params=None, token=None, data=None, headers=None, timeout=300, net_tries=None):
     """Graph call with retry on 5xx / transient errors. Token goes in the body or header, never in a printed URL."""
     params = dict(params or {})
     if token and not headers:
@@ -79,11 +79,11 @@ def req(method, url, params=None, token=None, data=None, headers=None):
     for i in range(CFG['max_retries'] + 1):
         r = urllib.request.Request(url, data=None if method == 'GET' else body, method=method, headers=headers or {})
         try:
-            return json.load(urllib.request.urlopen(r, timeout=300))
+            return json.load(urllib.request.urlopen(r, timeout=timeout))
         except urllib.error.HTTPError as e:
             try:
-                body = json.loads(e.read())
-                err = body.get('error') or {'message': (body.get('debug_info') or {}).get('type')}   # rupload replies use debug_info
+                rep = json.loads(e.read())            # not `body`: a retry must send the request again
+                err = rep.get('error') or {'message': (rep.get('debug_info') or {}).get('type')}   # rupload replies use debug_info
             except ValueError:
                 err = {}
             transient = e.code >= 500 or err.get('is_transient') or err.get('code') in (1, 2, 4, 17, 32, 613)
@@ -93,7 +93,7 @@ def req(method, url, params=None, token=None, data=None, headers=None):
             auth = err.get('code') in (10, 190, 200) or 200 <= (err.get('code') or 0) < 300
             raise MetaError(f'{e.code}/{err.get("code")}/{err.get("error_subcode")}', err.get('message') or e.reason, auth)
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-            if i < CFG['max_retries']:
+            if i < (CFG['max_retries'] if net_tries is None else net_tries):
                 time.sleep(min(2 ** i, 120))
                 continue
             raise MetaError('net', str(e))
@@ -155,7 +155,8 @@ def rupload(url, mp4, tok):
     for i in range(4):   # IG rupload answers 400 right after the container is made (seen 2026-12-16); a retry works
         try:
             return req('POST', url, data=data, headers={'Authorization': f'OAuth {tok}', 'offset': '0',
-                                                        'file_size': str(size), 'Content-Type': 'application/octet-stream'})
+                                                        'file_size': str(size), 'Content-Type': 'application/octet-stream'},
+                       timeout=120, net_tries=0)     # Meta may never answer (LL6 2026-12-21): the container state tells
         except MetaError as e:
             if not str(e).startswith('400') or 'ProcessingFailedError' in str(e) or i == 3:
                 raise
@@ -247,6 +248,29 @@ def ig_copy(mp4):
     return out
 
 
+def public_url(mp4):
+    """Main IG route (2026-12-21): the 1080p file as a public link (the runner repo's Release), only when its sha256 is
+    this file's. Meta fetches it in the background, so the ~35 s limit inside a direct upload does not apply (LL6: direct
+    1080p refused, 720p hung 15 min; link FINISHED in 85 s). None = not there, use the direct upload."""
+    if not CLOUD.get('repo'):
+        return None
+    import hashlib
+    name = os.path.relpath(mp4, ROOT).replace(os.sep, '/').replace('/', '__')
+    h = {'User-Agent': 'video-gen', 'Accept': 'application/vnd.github+json'}
+    if os.environ.get('GH_TOKEN'):
+        h['Authorization'] = 'Bearer ' + os.environ['GH_TOKEN']
+    try:
+        u = f'https://api.github.com/repos/{CLOUD["repo"]}/releases/tags/{CLOUD.get("release_tag", "posting")}'
+        rel = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=30))
+        a = next((a for a in rel['assets'] if a['name'] == name), None)
+        if a and a.get('digest') == 'sha256:' + hashlib.sha256(open(mp4, 'rb').read()).hexdigest():
+            return a['browser_download_url']
+        say('  ig link: file not in the release or not the same version')
+    except Exception as x:
+        say(f'  ig link: {x}')
+    return None
+
+
 def ig_live(meta, e, save):
     """Never twice across laptop + cloud: True (and the log filled in) when a recent post on the IG account already
     has this caption's opening (the other side posted it, or a log push was lost)."""
@@ -260,7 +284,7 @@ def ig_live(meta, e, save):
     return False
 
 
-def post_ig(meta, mp4, e, save, slot=None):
+def post_ig(meta, mp4, e, save, slot=None, fresh=2):
     if e.get('media_id'):
         return
     if ig_live(meta, e, save):
@@ -271,6 +295,24 @@ def post_ig(meta, mp4, e, save, slot=None):
             raise MetaError('check', 'container already PUBLISHED but no media id logged: check the IG profile, then set media_id in meta-log.json')
         if st in ('EXPIRED', 'ERROR'):
             e.pop('container'); e.pop('uploaded', None)
+    link = None if e.get('uploaded') or not fresh else public_url(mp4)
+    if link:
+        p = {'media_type': 'REELS', 'video_url': link, 'caption': caption(meta, 'ig'),
+             'share_to_feed': 'true' if CFG['share_to_feed'] else 'false'}
+        cov = ig_cover_url(meta, e)
+        if cov:
+            p['cover_url'] = cov
+        elif meta.get('thumb_offset_ms') is not None:
+            p['thumb_offset'] = str(int(meta['thumb_offset_ms']))
+        try:
+            e.update(container=req('POST', G + f'{IG_ID}/media', p, TOKEN)['id'], uploaded=True, ig_res='1080p link')
+            e.pop('upload_uri', None)
+            save()
+            say('  ig sent as 1080p link')
+        except MetaError as x:
+            if x.auth:
+                raise
+            say(f'  ig link refused by Meta ({x}); direct upload')
     # Rule (user, 2026-12-18): first the same 1080p file Facebook gets; only if Meta refuses it, the 720p copy.
     tries = [('1080p', lambda: mp4), ('720p', lambda: ig_copy(mp4))]
     if e.get('ig_res') == '720p':                # resume after the 1080p try already failed
@@ -295,7 +337,7 @@ def post_ig(meta, mp4, e, save, slot=None):
         try:
             rupload(e['upload_uri'], f, TOKEN)
         except MetaError as x:   # 400 ProcessingFailedError: Meta gave up processing inside the request (~35 s)
-            if not str(x).startswith('400'):
+            if not str(x).startswith(('400', 'net')):
                 raise
             try:                 # it can still finish (seen by other devs): give it 2 min before moving on
                 wait(lambda: g(e['container'], fields='status_code').get('status_code'), {'FINISHED'}, {'ERROR', 'EXPIRED'},
@@ -312,7 +354,17 @@ def post_ig(meta, mp4, e, save, slot=None):
                 continue
         e['uploaded'] = True
         save()
-    wait(lambda: g(e['container'], fields='status_code').get('status_code'), {'FINISHED'}, {'ERROR', 'EXPIRED'})
+    try:
+        wait(lambda: g(e['container'], fields='status_code').get('status_code'), {'FINISHED'}, {'ERROR', 'EXPIRED'},
+             max_s=480 if fresh else None)
+    except MetaError as x:                       # Meta can hang on one container (LL6 2026-12-21: 15 min): send it again
+        if x.auth or not fresh:
+            raise
+        say(f'  ig container stuck ({x}); fresh upload, {fresh} left')
+        for k in ('container', 'upload_uri', 'uploaded'):
+            e.pop(k, None)
+        save()
+        return post_ig(meta, mp4, e, save, slot, fresh - 1)
     if slot and not until_slot(slot, e, save):
         return 'prepped'
     if ig_live(meta, e, save):                   # the other side published while this one waited
