@@ -306,6 +306,27 @@ def next_wait(slots, now):
     return 0 if s <= 0 else s if s <= HOLD_MAX_H * 3600 else None
 
 
+RELAY_H = 10     # further off than one job can wait: the run sleeps, then starts the next run (one relay a day at most)
+
+
+def relay_wait(slots, now):
+    """Seconds to sleep before handing over to a new run; None = no relay needed. Pure."""
+    if not slots or next_wait(slots, now) is not None:
+        return None
+    s = (min(slots) - now).total_seconds() - (HOLD_MAX_H * 60 + PREP_MIN - 10) * 60   # 10 min inside the next run's reach
+    return s if (min(slots) - now).total_seconds() <= RELAY_H * 3600 else None
+
+
+def relay(B, s):
+    import time
+    say(f'hold: slot too far for one job, sleeping {s / 60:.0f} min, then starting the next run')
+    time.sleep(s)
+    rc, out, err = B.gh('workflow', 'run', 'ig-post.yml', '-R', REPO, '-f', 'dry=' + os.environ.get('RELAY_DRY', 'false'))
+    if rc:
+        raise Fail(f'relay: {err.strip()[:200]}')
+    say('hold: next run started')
+
+
 def ig_slots():
     log, out = jload(LOG, {}), []
     for p in packages():
@@ -329,12 +350,16 @@ def hold(B, dry):
     if s and not dry:
         import time
         time.sleep(s)
+    r = 1 if os.environ.get('RELAY_TEST') == 'true' else relay_wait(ig_slots(), dt.datetime.now(dt.timezone.utc)) if s is None else None
+    if r is not None and (not dry or os.environ.get('RELAY_TEST') == 'true'):
+        relay(B, r)
 
 
 def arm(B, dry):
     """Laptop, every tick: a slot is near and no runner is waiting -> start one now (a direct start is instant), so the
     backup stands ready even when the laptop goes off before the slot."""
-    if next_wait(ig_slots(), dt.datetime.now(dt.timezone.utc)) is None:
+    S, t = ig_slots(), dt.datetime.now(dt.timezone.utc)
+    if next_wait(S, t) is None and relay_wait(S, t) is None:
         return
     rc, out, err = B.gh('run', 'list', '-R', REPO, '-w', 'ig-post.yml', '-L', '10', '--json', 'status')
     if rc:
