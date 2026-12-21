@@ -56,6 +56,8 @@ jobs:
         run: python3 tools/cloud_sync.py pull; python3 tools/cloud_sync.py fetch || true
 
       - name: Token check (read only)
+        if: steps.hold.outputs.go == 'yes' || inputs.dry
+        continue-on-error: true    # a busy API must not block the post
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
