@@ -164,15 +164,16 @@
   "part": 7,
   "title": "6:20. The Dead Man's Wallet. (Part 7)",
   "mp4": "pieces/ll7/renders/final.mp4",
-  "state": "done",
-  "video_id": "1710965360752457",
-  "upload_uri": "https://rupload.facebook.com/video-upload/v27.0/1710965360752457",
+  "video_id": "1888825409030821",
+  "upload_uri": "https://rupload.facebook.com/video-upload/v27.0/1888825409030821",
   "uploaded": true,
   "finished": true,
   "cover_set": true,
   "scheduled_for": "2026-12-22T19:00:00+05:00",
-  "url": "https://www.facebook.com/reel/1710965360752457",
-  "when": "2026-12-20T03:46:33"
+  "url": "https://www.facebook.com/reel/1888825409030821",
+  "state": "done",
+  "when": "2026-12-22T00:11:56",
+  "comment_id": "1888825409030821_1835176787539022"
  },
  "ll5|ig": {
   "season": 1,
@@ -323,6 +324,7 @@
   "prepped": true,
   "media_id": "17876497473644604",
   "url": "https://www.instagram.com/reel/DhQHDkaspnx/",
-  "when": "2026-12-22T19:00:11"
+  "when": "2026-12-22T19:00:11",
+  "comment_id": "18120044098866556"
  }
 }
