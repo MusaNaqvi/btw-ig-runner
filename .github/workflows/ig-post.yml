@@ -8,8 +8,7 @@ run-name: ig-post ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) &
 
 on:
   schedule:
-    - cron: '7,27,47 4-13 * * *'   # 9:07 AM-6:47 PM PKT, every 20 min: GitHub skips many timers, so more chances
-    - cron: '17 14-17 * * *'       # 7:17-10:17 PM PKT, hourly: catch-up
+    - cron: '17,47 14-18 * * *'    # 7:17-11:47 PM PKT: catch-up only. The exact-time runs are ig-slot.yml (2026-12-29)
   workflow_dispatch:
     inputs:
       dry:
