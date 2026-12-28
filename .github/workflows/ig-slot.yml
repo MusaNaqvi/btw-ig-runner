@@ -1,0 +1,63 @@
+# One run per Instagram Reel, started by the laptop as soon as the Reel is made (tools/cloud_sync.py slots).
+# The job "wait" sits behind a GitHub environment wait timer (up to 30 days, no machine is used, free on a public repo),
+# so the Reel goes out with the laptop off and without GitHub's unreliable cron timers.
+# Never twice: meta-log.json + the caption check on the account. Backup: ig-post.yml (evening catch-up).
+name: ig-slot
+run-name: ig-slot ${{ inputs.key }}${{ inputs.dry && ' dry test' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: 'Environment that holds the wait timer'
+        type: string
+        required: true
+      key:
+        description: 'piece and slot'
+        type: string
+        required: true
+      dry:
+        description: 'Dry run (no upload, no post)'
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.env }}
+    steps:
+      - run: date
+  post:
+    needs: wait
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    concurrency:
+      group: ig-post
+      cancel-in-progress: false
+    env:
+      TZ: Asia/Karachi
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: '1'
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main                # today's log and code, not those of the day the run was started
+      - name: ffmpeg (only for the 720p fallback)
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Get the files
+        run: python3 tools/cloud_sync.py fetch
+      - name: Token check (read only)
+        continue-on-error: true
+        run: python3 tools/meta_upload.py check
+      - name: Post the due Instagram Reel
+        run: python3 tools/meta_upload.py queue --ig --wait-slot ${{ inputs.dry && '--dry' || '' }}
+      - name: Save meta-log.json to the repo
+        if: always() && !inputs.dry
+        run: python3 tools/cloud_sync.py push
