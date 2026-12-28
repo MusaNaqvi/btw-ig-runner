@@ -444,6 +444,8 @@ def post_one(pkg_path, plats, dry=False, due_only=False):
     piece = os.path.basename(os.path.normpath(pkg.get('piece') or pkg_path))
     if all(jload(LOG, {}).get(f'{piece}|{pl}', {}).get('state') == 'done' for pl in plats):
         return True                              # already up everywhere: no gate, no missed-slot HOLD (2026-12-18/20)
+    if due_only and str(pkg.get('season')) in map(str, jload(os.path.join(ROOT, 'tools', 'pipeline.json'), {}).get('frozen_seasons', [])):
+        return True                              # taken-down season: never posted by the queue, no hourly HOLD line (2026-12-28)
     ok, why, pkg, mp4 = gate(pkg_path)
     meta = pkg.get('meta', {})
     if not ok:
@@ -552,7 +554,7 @@ def comments(dry=False):
     tok, res = None, True
     for key, e in log.items():
         piece, pl = key.split('|')
-        if e.get('state') != 'done' or e.get('comment_id'):
+        if e.get('state') != 'done' or e.get('comment_id') or e.get('draft') or e.get('archived'):
             continue
         if e.get('scheduled_for') and dt.datetime.fromisoformat(e['scheduled_for']) > dt.datetime.now(dt.timezone.utc):
             continue                             # FB Reel scheduled by Facebook, not live yet: comment after the slot
