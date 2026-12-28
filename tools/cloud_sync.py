@@ -259,7 +259,8 @@ def release(B, dry):
 CODE = {'tools/meta_upload.py': 'tools/meta_upload.py', 'tools/meta_upload.json': 'tools/meta_upload.json',
         'tools/yt_upload.py': 'tools/yt_upload.py', 'tools/yt_upload.json': 'tools/yt_upload.json',
         'tools/cloud_sync.py': 'tools/cloud_sync.py', 'README.md': 'cloud/README.md', '.gitignore': 'cloud/.gitignore',
-        '.github/workflows/ig-post.yml': 'cloud/.github/workflows/ig-post.yml'}
+        '.github/workflows/ig-post.yml': 'cloud/.github/workflows/ig-post.yml',
+        '.github/workflows/ig-slot.yml': 'cloud/.github/workflows/ig-slot.yml'}
 
 
 def code(B, dry):
@@ -428,15 +429,15 @@ def ntfy_set(slot, at):
                  'X-Sequence-ID': f'ig-{slot.astimezone(PKT):%Y%m%d}', 'Delay': str(int(at.timestamp())), 'Click': url})
 
 
-def alarm_plan(slots, now, ready, have):
+def alarm_plan(slots, now, ready, have, waiting=()):
     """What to do with each slot's alarm. Pure. ready: a real backup run is waiting now. have: {day: 'set'|'off'} from the
-    last look. -> [(slot, 'set'|'off'|'now')]; 'now' = the alarm time has passed and nobody is ready."""
+    last look. waiting: slots that have their own waiting run (ig-slot.yml). -> [(slot, 'set'|'off'|'now')]; 'now' = the alarm time has passed and nobody is ready."""
     out = []
     for t in sorted(slots):
         left, day = (t - now).total_seconds() / 60, f'{t.astimezone(PKT):%Y%m%d}'
         if left <= 0 or left > ALARM_AHEAD_H * 60:
             continue
-        covered = ready and (next_wait([t], now) is not None or relay_wait([t], now) is not None)
+        covered = t in waiting or ready and (next_wait([t], now) is not None or relay_wait([t], now) is not None)
         want = 'off' if covered else 'set' if left > ALARM_MIN + 1 else 'now'
         if have.get(day) != want:
             out.append((t, want))
@@ -458,7 +459,12 @@ def alarm(B, dry, ready=None):
             ready = run_ready(B)
         except Fail as x:                        # GitHub does not answer: not seen = not ready
             say(f'alarm: {x}'); ready = False
-    for t, what in alarm_plan(ig_slots(), dt.datetime.now(dt.timezone.utc), ready, have):
+    try:
+        titles = slot_runs(B)
+        waiting = {t for p, t in slot_parts() if slot_title(p, t) in titles}
+    except Fail as x:
+        say(f'alarm: {x}'); waiting = set()
+    for t, what in alarm_plan(ig_slots(), dt.datetime.now(dt.timezone.utc), ready, have, waiting):
         day = t.astimezone(PKT)
         say(f'alarm: {day:%d %b} ' + {'set': f'set for {(t - dt.timedelta(minutes=ALARM_MIN)).astimezone(PKT):%I:%M %p}',
                                       'off': 'taken back, a backup run is waiting', 'now': 'no backup run yet, sent now'}[what])
@@ -476,6 +482,70 @@ def alarm(B, dry, ready=None):
         jsave(ALARMS, {k: v for k, v in have.items() if k >= f'{dt.datetime.now(PKT) - dt.timedelta(days=2):%Y%m%d}'})
 
 
+SLOT_WAKE_MIN = 50   # the waiting run wakes this long before the slot (the queue step then waits to the second)
+
+
+def slot_runs(B):
+    """Titles of the ig-slot runs that wait or run on GitHub now."""
+    rc, out, err = B.gh('run', 'list', '-R', REPO, '-w', 'ig-slot.yml', '-L', '60', '--json', 'status,displayTitle')
+    if rc:
+        raise Fail(f'slot list: {err.strip()[:200]}')
+    return {r['displayTitle'] for r in json.loads(out) if r['status'] != 'completed'}
+
+
+def slot_parts():
+    """[(piece, slot)] of every Reel still to come within ahead_days (GitHub waits at most 30 days)."""
+    log, now, out = jload(LOG, {}), dt.datetime.now(dt.timezone.utc), []
+    for p in packages():
+        pkg = jload(p, {})
+        s = pkg.get('meta', {}).get('schedule')
+        piece = os.path.basename(os.path.normpath(pkg.get('piece') or p))
+        if s and pkg.get('status') == 'PASS' and log.get(f'{piece}|ig', {}).get('state') != 'done':
+            t = dt.datetime.fromisoformat(s)
+            if now < t <= now + dt.timedelta(days=CL.get('ahead_days', 8)):
+                out.append((piece, t))
+    return sorted(out, key=lambda x: x[1])
+
+
+def slot_title(piece, t):
+    return f'ig-slot {piece} {t.astimezone(PKT):%Y-%m-%d %H:%M}'
+
+
+def slots(B, dry):
+    """Laptop: one waiting GitHub run per Reel (environment wait timer), started as soon as the Reel is packaged."""
+    import time
+    want = [(p, t) for p, t in slot_parts()]
+    have = slot_runs(B)
+    todo = [(p, t) for p, t in want if slot_title(p, t) not in have]
+    if not todo:
+        say(f'slots: up to date ({len(want)} Reels wait on GitHub)'); return
+    for piece, t in todo:
+        left = (t - dt.datetime.now(dt.timezone.utc)).total_seconds() / 60 - SLOT_WAKE_MIN
+        env = f'slot-{piece}'
+        if dry:
+            say(f'slots: would hand over {slot_title(piece, t)}, wait {max(1, int(left))} min'); continue
+        rc, out, err = B.gh('api', '-X', 'PUT', f'repos/{REPO}/environments/{env}', '--input', '-',
+                            data=json.dumps({'wait_timer': min(43200, max(1, int(left)))}).encode())
+        if rc:
+            raise Fail(f'slots environment: {err.strip()[:200]}')
+        rc, out, err = B.gh('workflow', 'run', 'ig-slot.yml', '-R', REPO, '-f', f'env={env}', '-f', 'key=' + slot_title(piece, t)[8:])
+        if rc:
+            raise Fail(f'slots start: {err.strip()[:200]}')
+    if dry:
+        return
+    for _ in range(12):
+        time.sleep(4)
+        have = slot_runs(B)
+        miss = [slot_title(p, t) for p, t in want if slot_title(p, t) not in have]
+        if not miss:
+            break
+    for piece, t in todo:
+        if slot_title(piece, t) not in miss:
+            say(f'slots: {slot_title(piece, t)[8:]} waits on GitHub')
+    if miss:
+        raise Fail('slots not on the list: ' + ', '.join(miss))
+
+
 def arm(B, dry):
     """Laptop, every tick: a slot is near and no runner is waiting -> start one now (a direct start is instant), so the
     backup stands ready even when the laptop goes off before the slot. Then the safety alarm, by what GitHub really shows."""
@@ -484,6 +554,9 @@ def arm(B, dry):
     try:
         near = next_wait(S, t) is not None or relay_wait(S, t) is not None
         ready = run_ready(B)
+        if not ready and S:                      # the next Reel has its own waiting run (ig-slot.yml): no second one needed
+            have, nxt = slot_runs(B), [x for x in slot_parts()][:1]
+            ready = bool(nxt) and slot_title(*nxt[0]) in have
         if near and not ready:
             if dry:
                 say('arm: would start the backup runner')
@@ -510,9 +583,9 @@ def main(a):
     cmd = a[0] if a else 'pull'
     try:
         if cmd == 'sync':
-            pull(B, dry); code(B, dry); release(B, dry)
+            pull(B, dry); code(B, dry); release(B, dry); slots(B, dry)
         else:
-            {'pull': pull, 'push': push, 'release': release, 'fetch': fetch, 'code': code, 'hold': hold, 'arm': arm, 'alarm': alarm}[cmd](B, dry)
+            {'pull': pull, 'push': push, 'release': release, 'fetch': fetch, 'code': code, 'hold': hold, 'arm': arm, 'slots': slots, 'alarm': alarm}[cmd](B, dry)
     except Fail as x:
         say(f'cloud_sync {cmd} FAIL: {x}')
         return 1
