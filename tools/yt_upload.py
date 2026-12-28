@@ -204,6 +204,8 @@ def access_token():
         r = post_form('https://oauth2.googleapis.com/token', {
             'client_id': cid, 'client_secret': sec or '', 'refresh_token': t['refresh_token'], 'grant_type': 'refresh_token'})
     except ApiError as e:
+        if e.reason == 'network':       # the sign-in is fine, the line is down
+            say('no internet: YouTube not reached, run again later'); sys.exit(4)
         say(f'token refresh failed ({e.reason}): run  python tools/yt_upload.py auth  again')
         sys.exit(3)
     _ACCESS.update(tok=r['access_token'], exp=time.time() + int(r.get('expires_in', 3600)))
