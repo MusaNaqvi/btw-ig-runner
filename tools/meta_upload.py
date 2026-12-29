@@ -5,7 +5,7 @@ Settings: tools/meta_upload.json. Notes: vault/Pipeline/Posting.md, vault/Pipeli
   python tools/meta_upload.py post <package.json> [--ig] [--fb] [--dry]   post ONE part now (default: all platforms)
   python tools/meta_upload.py queue [--dry] [--ig|--fb] [--wait-slot]   post every part whose slot is due (see window_h);
         FB goes up fb_schedule_days ahead as SCHEDULED (Facebook publishes it); --wait-slot = GitHub runner, sleeps to the slot
-        cloud.ig true = the GitHub runner is the backup: it posts backup_min after the slot if the laptop has not (vault/Pipeline/Cloud posting plan.md)
+        cloud.ig true = GitHub posts Instagram at the slot; the laptop is the backup, grace_h later (vault/Pipeline/Cloud posting plan.md)
   python tools/meta_upload.py comments [--dry]              first comment (pinned_comment + missing music credit) once per post
   python tools/meta_upload.py status                        log
 
@@ -482,7 +482,7 @@ def post_one(pkg_path, plats, dry=False, due_only=False):
         if IN_CLOUD and not CLOUD.get('ig'):
             say(f'off {key}: cloud.ig is false in meta_upload.json (the laptop posts)')
             continue
-        # grace_h 0 (user 2026-12-21, LL6 late): the laptop posts at the slot second; the runner is the backup, backup_min later
+        # user 2026-12-29: GitHub posts at the slot second (ig-slot.yml, one waiting run per Reel); the laptop only steps in grace_h later if it is not up
         if pl == 'ig' and due_only and CLOUD.get('ig') and not IN_CLOUD and 0 < CLOUD.get('grace_h', 0) and age < CLOUD['grace_h']:
             say(f'cloud {key}: the GitHub runner posts it; the laptop takes over {CLOUD.get("grace_h", 3)} h after the slot')
             continue
