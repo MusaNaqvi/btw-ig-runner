@@ -479,8 +479,8 @@ def alarm(B, dry, ready=None):
             continue
         if what == 'now':
             import notify
-            ok = 'ntfy' in notify.send('Instagram: no backup run', f'The {day:%I:%M %p} Reel has no GitHub backup run yet. The laptop is on and posts it itself.',
-                                       key=f'igalarm-{day:%Y%m%d}', urgent=True)
+            ok = {'ntfy', 'repair'} & set(notify.send('Instagram: no backup run', f'The {day:%I:%M %p} Reel has no GitHub backup run yet. The laptop is on and posts it itself.',
+                                       key=f'igalarm-{day:%Y%m%d}', urgent=True))
         else:
             ok = ntfy_drop(day) if what == 'off' else ntfy_set(t, t - dt.timedelta(minutes=ALARM_MIN))
         if ok:
