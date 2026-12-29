@@ -585,6 +585,28 @@ def comments(dry=False):
     return res
 
 
+def rehearse():
+    """Everything of a real Instagram post but the publish call, on the next waiting Reel: Meta takes the file and gets it ready.
+    Nothing is public (an unpublished container is dropped by Meta after 24 h) and the log is not written."""
+    now = dt.datetime.now(dt.timezone.utc)
+    todo = []
+    for p in packages():
+        meta = jload(p, {}).get('meta', {})
+        when = dt.datetime.fromisoformat(meta.get('schedule') or '1970-01-01T00:00:00+00:00')
+        if when > now + dt.timedelta(hours=3):      # far from its slot: post_ig always stops before the publish call
+            todo.append((when, p))
+    if not todo:
+        say('rehearse: no Reel waits'); return False
+    when, p = min(todo)
+    ok, why, pkg, mp4 = gate(p)
+    if not ok:
+        say('rehearse FAIL: ' + '; '.join(why)); return False
+    e = {}
+    r = post_ig(pkg['meta'], mp4, e, lambda: None, when)
+    say(f'rehearse {os.path.basename(p)}: ' + (f'PASS, Meta has the video ready ({e.get("ig_res")}), not published' if r == 'prepped' else f'not prepped ({r})'))
+    return r == 'prepped'
+
+
 # ---------- commands ----------
 def check():
     ok = True
@@ -631,6 +653,8 @@ def main(a):
         elif cmd == 'queue':
             res = [post_one(p, plats, dry='--dry' in a, due_only=True) for p in packages()]
             sys.exit(0 if res and all(res) else 1)
+        elif cmd == 'rehearse':
+            sys.exit(0 if rehearse() else 1)
         elif cmd == 'comments':
             sys.exit(0 if comments(dry='--dry' in a) else 1)
         else:
