@@ -1,5 +1,5 @@
 {
- "made": "2026-12-30T01:24:36",
+ "made": "2026-12-30T02:11:02",
  "files": [
   {
    "rel": "output/package/s3/wn2.json",
@@ -33,22 +33,22 @@
    "rel": "output/package/s3/wn3.json",
    "asset": "output__package__s3__wn3.json",
    "size": 5143,
-   "mtime": 1798479668.5709548,
+   "mtime": 1798576205.0595098,
    "sha256": "71624a87ebc0f672d2cead67eed8e788edacc66ad48f95325f5fbdab9974d6a0"
   },
   {
    "rel": "pieces/wn3/renders/final.mp4",
    "asset": "pieces__wn3__renders__final.mp4",
-   "size": 15022238,
-   "mtime": 1798477450.0421443,
-   "sha256": "a09eb57e5c6f8fac8fadc9319ccbf64aa09881551ae37e4263c3bb177912d66b"
+   "size": 14864955,
+   "mtime": 1798575975.559238,
+   "sha256": "a3c34dc26e2f4440c9a60a24369a77899764216a50584e150a0c0583c5801b10"
   },
   {
    "rel": "output/qc/wn3.json",
    "asset": "output__qc__wn3.json",
    "size": 9210,
-   "mtime": 1798477821.1995304,
-   "sha256": "3bbeda0c0bfc05418478595de13fc4abb809d080bbd098bb7ddfcb37c6335e9f"
+   "mtime": 1798576193.4723184,
+   "sha256": "001eab8304b0b84ec43d7dd1a2a5751ee89da674b3698f413f33e9e326634eca"
   },
   {
    "rel": "output/package/s3/wn3.jpg",
@@ -61,50 +61,50 @@
    "rel": "output/package/s3/wn4.json",
    "asset": "output__package__s3__wn4.json",
    "size": 5150,
-   "mtime": 1798479672.5945127,
+   "mtime": 1798576382.6005602,
    "sha256": "16ac071f0f74c42c83dfa05c763897d95d2fbbd1a495257fc67f800dd67fd033"
   },
   {
    "rel": "pieces/wn4/renders/final.mp4",
    "asset": "pieces__wn4__renders__final.mp4",
-   "size": 14317506,
-   "mtime": 1798479465.4872026,
-   "sha256": "228239b94e4574a69f6bc51b2563c41d7939f4c6056ed8084d0b2c89988796d2"
+   "size": 13984114,
+   "mtime": 1798576055.8042889,
+   "sha256": "b12b6cfd3d43a99ec3ba54fe33d69332a8fd8356ad5f98a02c3319da2b73b77c"
   },
   {
    "rel": "output/qc/wn4.json",
    "asset": "output__qc__wn4.json",
-   "size": 9066,
-   "mtime": 1798479533.111431,
-   "sha256": "d574b7e1829a6de2465b8690ce36282d6a53e5995f656e1afc0d26ca45d527e6"
+   "size": 9068,
+   "mtime": 1798576367.3596072,
+   "sha256": "649c6be97935fcda515cc9df865617f26d8ffdef6f5d52e0dbfaf6a9f35f5194"
   },
   {
    "rel": "output/package/s3/wn4.jpg",
    "asset": "output__package__s3__wn4.jpg",
-   "size": 165812,
-   "mtime": 1798479672.5618238,
-   "sha256": "a923cb37437edd253a18e0ec4af50ef0da510b9ef6dedca2a78845920229ef4e"
+   "size": 172518,
+   "mtime": 1798578093.9352615,
+   "sha256": "b2888537cc09e794e7e8ff69161ccf802c0afeff0e2f8a2c46c33b1902a501a8"
   },
   {
    "rel": "output/package/s3/wn5.json",
    "asset": "output__package__s3__wn5.json",
-   "size": 5158,
-   "mtime": 1798479676.1626544,
-   "sha256": "eed81403cf8326c038724858ca81e71f3bf346baedac876a98d80281c2bc259c"
+   "size": 5137,
+   "mtime": 1798576543.7127118,
+   "sha256": "997d99db859c62a1ecfc254f7c113e3bdabff991719ecd100ae5d23c30845933"
   },
   {
    "rel": "pieces/wn5/renders/final.mp4",
    "asset": "pieces__wn5__renders__final.mp4",
-   "size": 14019717,
-   "mtime": 1798477679.602161,
-   "sha256": "be54e8b3b5e1fde422d939ee85b45c369db38d972d769a8c6640c5dd299fb2e8"
+   "size": 13742658,
+   "mtime": 1798576122.338493,
+   "sha256": "45c38cc22989871f62f4b37fbd3cbf665ce860f7b8d4b37db5825ccb89dbe774"
   },
   {
    "rel": "output/qc/wn5.json",
    "asset": "output__qc__wn5.json",
    "size": 9214,
-   "mtime": 1798477968.4671507,
-   "sha256": "16cd56ea24e4445bb0bc14a35c7c2e79d4d4a6adeb1b5b59eef17eaeff0b7e25"
+   "mtime": 1798576531.9643788,
+   "sha256": "4e719068d0e2c9e7f9484a9b43cba3ae5925bcb04b1e7357eb1c820018689e45"
   },
   {
    "rel": "output/package/s3/wn5.jpg",
@@ -116,23 +116,23 @@
   {
    "rel": "output/package/s3/wn6.json",
    "asset": "output__package__s3__wn6.json",
-   "size": 5202,
-   "mtime": 1798479680.3671215,
-   "sha256": "36aefca207c7a6a698cdf98b9dc07a91183602ed0b5f84303eb8efebb6bc2a75"
+   "size": 5181,
+   "mtime": 1798576884.1979713,
+   "sha256": "dd36e9060b5ddd31fb3576ba2697c8ce999eb7efd7f5fa2d866892657c27a864"
   },
   {
    "rel": "pieces/wn6/renders/final.mp4",
    "asset": "pieces__wn6__renders__final.mp4",
-   "size": 12946551,
-   "mtime": 1798478240.590777,
-   "sha256": "24dba00485d4ae8fc03444171f677e74ee39fdf3029f8efab2d708fcb0c998e8"
+   "size": 12938455,
+   "mtime": 1798576243.3230658,
+   "sha256": "00a62dbf5c71372d0a29687e12ea8eed1cec531b623c4b354234e0a02dd8f2fb"
   },
   {
    "rel": "output/qc/wn6.json",
    "asset": "output__qc__wn6.json",
    "size": 9084,
-   "mtime": 1798478379.085959,
-   "sha256": "361e82938dffe063377bb2ebcd9c4da14510a1334cb299345735ffe5f166fac2"
+   "mtime": 1798576826.3400521,
+   "sha256": "4f785e91a6e3ef1c86058033b2e74d18c96217dd4fddfdde4b2a1fac2b21a789"
   },
   {
    "rel": "output/package/s3/wn6.jpg",
@@ -145,50 +145,50 @@
    "rel": "output/package/s3/wn7.json",
    "asset": "output__package__s3__wn7.json",
    "size": 5190,
-   "mtime": 1798479684.9015472,
+   "mtime": 1798577132.2880733,
    "sha256": "1d8e35634a45c5cc18a6bda493d973566311f4252808ce68036295b8233b4c1f"
   },
   {
    "rel": "pieces/wn7/renders/final.mp4",
    "asset": "pieces__wn7__renders__final.mp4",
-   "size": 14362063,
-   "mtime": 1798477831.4260771,
-   "sha256": "5df32af3337dd9887f55fda06e251cf39800977d86a785d8adea0668f311dacf"
+   "size": 14176757,
+   "mtime": 1798576314.1204693,
+   "sha256": "415a24bbaf07d8efaae241ef9e9362e66a217c943d78eb6948e80a154c045fe1"
   },
   {
    "rel": "output/qc/wn7.json",
    "asset": "output__qc__wn7.json",
    "size": 9235,
-   "mtime": 1798478081.248591,
-   "sha256": "a54bed96af7e081fdc9e93fd78560075314d10f826731ace469e6bb20a7373c2"
+   "mtime": 1798577105.8986437,
+   "sha256": "0b4df108dcb8685e4ab60746319105c64bad0e3c6b18571ed67a46ae30f674d3"
   },
   {
    "rel": "output/package/s3/wn7.jpg",
    "asset": "output__package__s3__wn7.jpg",
-   "size": 172957,
-   "mtime": 1798479684.880015,
-   "sha256": "4adfe3e93f94ca8c12e8a0ebcccc21302c0ed6a8e4cbf516662d5494dd716a2b"
+   "size": 177246,
+   "mtime": 1798578325.8981786,
+   "sha256": "5504f6d1ec967b48696af86bab74231dda0d523997f74bbc348bc235e724e593"
   },
   {
    "rel": "output/package/s4/da1.json",
    "asset": "output__package__s4__da1.json",
    "size": 5119,
-   "mtime": 1798511096.517414,
+   "mtime": 1798578009.763049,
    "sha256": "dee18944ea0dfc2d989c917d50649feeac96638f2aec1c4d8ac1573ea87fa72e"
   },
   {
    "rel": "pieces/da1/renders/final.mp4",
    "asset": "pieces__da1__renders__final.mp4",
-   "size": 14484882,
-   "mtime": 1798509481.7171686,
-   "sha256": "b7bf961765579cc812d90689f4e25bd4da061b60551d16100c4b49bc0762c607"
+   "size": 14327655,
+   "mtime": 1798577574.2268062,
+   "sha256": "2391503f2abe217e2fe2478a94a9d614225fa4ccf1e401605982ea82a6f6f6af"
   },
   {
    "rel": "output/qc/da1.json",
    "asset": "output__qc__da1.json",
    "size": 9217,
-   "mtime": 1798511628.995789,
-   "sha256": "e36f1f7d09698ac6ca5851667adca6cfe62c88af59af969d1259b6144137049c"
+   "mtime": 1798578003.7274961,
+   "sha256": "7899b39b63f574db0e41e19ab30df1329691582d8473ce5b80ad677aad28337a"
   },
   {
    "rel": "output/package/s4/da1.jpg",
@@ -200,23 +200,23 @@
   {
    "rel": "output/package/s4/da2.json",
    "asset": "output__package__s4__da2.json",
-   "size": 5458,
-   "mtime": 1798511100.282541,
-   "sha256": "c5276cc6b568f8981913a278441131b6326e50a7018d877bc8f1facac20dcb11"
+   "size": 5437,
+   "mtime": 1798577317.3192823,
+   "sha256": "429bdf2003593c027adbd3d21f5b379098647d04b0e117baf845e40c90451038"
   },
   {
    "rel": "pieces/da2/renders/final.mp4",
    "asset": "pieces__da2__renders__final.mp4",
-   "size": 18425101,
-   "mtime": 1798510783.9797006,
-   "sha256": "2e842cd4146b2d72e2720a94fbd9472cd9aed422912b97fc00199c9a2789430f"
+   "size": 18222128,
+   "mtime": 1798577057.3061593,
+   "sha256": "529f86d234812e45463f9f916affb9350ff6d65b3be5368ade53f1ada6af0cb3"
   },
   {
    "rel": "output/qc/da2.json",
    "asset": "output__qc__da2.json",
    "size": 9197,
-   "mtime": 1798511692.1054912,
-   "sha256": "ff3af5ef9c9374cb2d3557e8fe50f7d762011f18d7d79e0485195123dfdd7082"
+   "mtime": 1798577312.420028,
+   "sha256": "e686e69f829f90309871ae70fd431e00227d0a0fb00a49af0064fa56793ba648"
   },
   {
    "rel": "output/package/s4/da2.jpg",
@@ -228,23 +228,23 @@
   {
    "rel": "output/package/s4/da3.json",
    "asset": "output__package__s4__da3.json",
-   "size": 5198,
-   "mtime": 1798511104.572466,
-   "sha256": "4128836df9d5f7cac6133339b700ce5d71feaaa61014053070c3fd5ec851b076"
+   "size": 5177,
+   "mtime": 1798577388.5127573,
+   "sha256": "64fb8037992b054a9211695ff723de8b6bba768d9f45d59a01f7e6b1bbb08430"
   },
   {
    "rel": "pieces/da3/renders/final.mp4",
    "asset": "pieces__da3__renders__final.mp4",
-   "size": 15669000,
-   "mtime": 1798510906.2871206,
-   "sha256": "058327c5665f8a01d694fa2f7a66101bb249be6bf6f2d5d1bd9195f89560886a"
+   "size": 15485328,
+   "mtime": 1798577129.565068,
+   "sha256": "81ae891385a00c704b201a3b707436232f48dd65c6e87dccb6bdb12e54d8141c"
   },
   {
    "rel": "output/qc/da3.json",
    "asset": "output__qc__da3.json",
    "size": 9068,
-   "mtime": 1798511745.4171414,
-   "sha256": "9be60433aedb2c23088eb3b62cc716ec164f711cd13fd54855c0bfe599a21cbc"
+   "mtime": 1798577382.9130654,
+   "sha256": "3fe0369c8e57493355f679cfa06ce74321208f60631ab021a5e75bea113f9bfb"
   },
   {
    "rel": "output/package/s4/da3.jpg",
@@ -257,22 +257,22 @@
    "rel": "output/package/s4/da4.json",
    "asset": "output__package__s4__da4.json",
    "size": 5249,
-   "mtime": 1798511922.715513,
+   "mtime": 1798577493.002675,
    "sha256": "d7ba7196bb1acdc699fe25008edf74efdf21530e6b63348ac09f42c64105b38a"
   },
   {
    "rel": "pieces/da4/renders/final.mp4",
    "asset": "pieces__da4__renders__final.mp4",
-   "size": 14913829,
-   "mtime": 1798510238.922198,
-   "sha256": "dd154cad83b481bfffb4fa0f201a3ea3bab1c2850e2ed65a11be333e1a643b64"
+   "size": 14777664,
+   "mtime": 1798576585.5671875,
+   "sha256": "e4c280c4290c9650eee72ca42124d2e7875f2b45074dd54d08e7cbe7620da98d"
   },
   {
    "rel": "output/qc/da4.json",
    "asset": "output__qc__da4.json",
    "size": 9348,
-   "mtime": 1798511802.2827077,
-   "sha256": "d71466745a6e1bf2fe44d1fccbfeec32a7571d3e02d19606c560f3ee75722442"
+   "mtime": 1798577486.8722465,
+   "sha256": "9cf0b5d3924f16f9459610e67676f597722ef974ba3d06cabd6bcd06bbbd21c4"
   },
   {
    "rel": "output/package/s4/da4.jpg",
@@ -284,23 +284,23 @@
   {
    "rel": "output/package/s4/da5.json",
    "asset": "output__package__s4__da5.json",
-   "size": 5122,
-   "mtime": 1798511926.9004686,
-   "sha256": "30c8be9077d7c279ee1e1ceaa69393de95fc3090578c3dd14df17530b37f1400"
+   "size": 5101,
+   "mtime": 1798577810.944405,
+   "sha256": "c7469b9f6cc3377306d562311b2915fe1d00400f398fe614ff91656b7ce4ea9c"
   },
   {
    "rel": "pieces/da5/renders/final.mp4",
    "asset": "pieces__da5__renders__final.mp4",
-   "size": 15836031,
-   "mtime": 1798510381.8574781,
-   "sha256": "42f1411d87bfd598a201d01739c7f00f49123c8dbfb9bf742213228894678bb3"
+   "size": 15617642,
+   "mtime": 1798577423.571877,
+   "sha256": "47899868cc7473302fea900e9a801e4ec0f97b1a17b47799c3c2942ca3dca42a"
   },
   {
    "rel": "output/qc/da5.json",
    "asset": "output__qc__da5.json",
    "size": 9336,
-   "mtime": 1798511861.1601448,
-   "sha256": "129008d8c5129ea5bb97620d52be42f44c86187956a7fca15b103a43b55b78ea"
+   "mtime": 1798577805.1084285,
+   "sha256": "f0aa09f4ebfd79a781cac00d42237b7b822e9c7107497ee22b5da663351e1964"
   },
   {
    "rel": "output/package/s4/da5.jpg",
@@ -312,23 +312,23 @@
   {
    "rel": "output/package/s4/da6.json",
    "asset": "output__package__s4__da6.json",
-   "size": 5252,
-   "mtime": 1798511932.3350317,
-   "sha256": "0a0ad921e4a4d0ca511b6ec448fc24be43a2f2a247958298aff66f3d82dbd5d5"
+   "size": 5231,
+   "mtime": 1798577878.4678094,
+   "sha256": "29957b60904a3754bf955fd787a3000c8608a88c81e762f07d6a5f8698bd17dc"
   },
   {
    "rel": "pieces/da6/renders/final.mp4",
    "asset": "pieces__da6__renders__final.mp4",
-   "size": 14776100,
-   "mtime": 1798510501.9956117,
-   "sha256": "759a7ebecff1b0ee6cf65d3b8205a0604204edb5d5ce652c534094403bef920d"
+   "size": 14640828,
+   "mtime": 1798577473.0663407,
+   "sha256": "80af70e996db5b7f1336c390ae9e628aee87600ba1eac7ecebec3278dc5b20d2"
   },
   {
    "rel": "output/qc/da6.json",
    "asset": "output__qc__da6.json",
    "size": 9221,
-   "mtime": 1798511918.4492953,
-   "sha256": "0aa167a91b89e829a092d6741ddac60e373620909643820a619be3b80eebbb00"
+   "mtime": 1798577872.309492,
+   "sha256": "f056cb437534d8ee511742c96925e452b7a107080484fdece2d2b955aed8847e"
   },
   {
    "rel": "output/package/s4/da6.jpg",
@@ -341,22 +341,22 @@
    "rel": "output/package/s4/da7.json",
    "asset": "output__package__s4__da7.json",
    "size": 5375,
-   "mtime": 1798512064.6747465,
+   "mtime": 1798577949.603771,
    "sha256": "d66498000b1c2977723c511c926ade1ff01638eb89825a20024da80e48bf6866"
   },
   {
    "rel": "pieces/da7/renders/final.mp4",
    "asset": "pieces__da7__renders__final.mp4",
-   "size": 14166672,
-   "mtime": 1798511995.2863722,
-   "sha256": "755e105599ad79485108aea29563b765bfa564d1aa432b66e7543d8e57d81e00"
+   "size": 13980315,
+   "mtime": 1798577531.149473,
+   "sha256": "ddfae3b2d29d51760c3a58292f0c9086c996c6ce8193a7f3a69c065b0d64834e"
   },
   {
    "rel": "output/qc/da7.json",
    "asset": "output__qc__da7.json",
    "size": 9482,
-   "mtime": 1798512059.9246197,
-   "sha256": "67d19538286ecdc50c7c110c128abbb652675804590f0179e682df9ed529296c"
+   "mtime": 1798577945.0533192,
+   "sha256": "f740965e2c5e745b21c75e07eb54b8e16a568779bf8b4ce62910a86ea6327b0d"
   },
   {
    "rel": "output/package/s4/da7.jpg",
