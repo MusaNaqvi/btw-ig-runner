@@ -58,6 +58,9 @@ jobs:
         run: python3 tools/meta_upload.py check
       - name: Post the due Instagram Reel
         run: python3 tools/meta_upload.py queue --ig --wait-slot ${{ inputs.dry && '--dry' || '' }}
+      - name: Rehearsal (test runs only, everything but the publish call)
+        if: inputs.dry
+        run: python3 tools/meta_upload.py rehearse
       - name: Save meta-log.json to the repo
         if: always() && !inputs.dry
         run: python3 tools/cloud_sync.py push
