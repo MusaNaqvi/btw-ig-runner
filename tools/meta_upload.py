@@ -520,6 +520,7 @@ def post_one(pkg_path, plats, dry=False, due_only=False):
             e['error'] = str(x)
             save()
             say(f'FAIL {key}: {x}')
+            FAILED.append((key, when if due_only else None))
             if x.auth:
                 raise
             res = False
@@ -607,6 +608,29 @@ def rehearse():
     return r == 'prepped'
 
 
+FAILED = []              # (key, slot) of posts Meta or the network refused in this pass
+RETRY_UNTIL_MIN = 55     # the runner keeps trying until this long after the slot; the laptop takes over at grace_h (60)
+
+
+def queue_cloud(one_pass):
+    """GitHub runner: a refused post (rate limit "too many requests" 2026-12-21, Meta or network trouble) is tried again
+    every few minutes until 55 min after the slot, not given up. Never twice: post_ig looks at the account first."""
+    n = 0
+    while True:
+        FAILED.clear()
+        ok = one_pass()
+        slots = [s for _, s in FAILED if s]
+        if not slots:
+            return ok
+        pause = min(120 * 2 ** n, 600)
+        left = (min(slots) - dt.datetime.now(dt.timezone.utc)).total_seconds() + RETRY_UNTIL_MIN * 60
+        if left < pause:
+            say('retry: out of time, the laptop takes over'); return False
+        n += 1
+        say(f'retry {n} in {pause} s ({left / 60:.0f} min left)')
+        time.sleep(pause)
+
+
 # ---------- commands ----------
 def check():
     ok = True
@@ -651,8 +675,10 @@ def main(a):
         elif cmd == 'post':
             sys.exit(0 if post_one(a[1], plats, dry='--dry' in a) else 1)
         elif cmd == 'queue':
-            res = [post_one(p, plats, dry='--dry' in a, due_only=True) for p in packages()]
-            sys.exit(0 if res and all(res) else 1)
+            def one_pass():
+                res = [post_one(p, plats, dry='--dry' in a, due_only=True) for p in packages()]
+                return bool(res and all(res))
+            sys.exit(0 if (queue_cloud(one_pass) if IN_CLOUD and '--wait-slot' in a else one_pass()) else 1)
         elif cmd == 'rehearse':
             sys.exit(0 if rehearse() else 1)
         elif cmd == 'comments':
