@@ -281,7 +281,14 @@ def code(B, dry):
 
 def fetch(B, dry):
     with tempfile.TemporaryDirectory() as t:
-        B.download(t)
+        for i in range(5):                         # one bad download must not cost the day's Reel (2026-12-29)
+            try:
+                B.download(t); break
+            except Exception as x:
+                if i == 4:
+                    raise
+                say(f'fetch: try {i + 1} failed ({str(x)[:120]}), again in {30 * (i + 1)} s')
+                time.sleep(30 * (i + 1))
         man = json.load(open(os.path.join(t, 'manifest.json'), encoding='utf-8'))
         bad = 0
         for f in man['files']:
