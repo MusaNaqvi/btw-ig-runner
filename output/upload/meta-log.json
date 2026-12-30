@@ -370,15 +370,16 @@
   "part": 2,
   "title": "2:14. The Whisper Is Back. (Part 2)",
   "mp4": "pieces/wn2/renders/final.mp4",
-  "state": "done",
-  "video_id": "1194345756388919",
-  "upload_uri": "https://rupload.facebook.com/video-upload/v27.0/1194345756388919",
+  "video_id": "2375982879823665",
+  "upload_uri": "https://rupload.facebook.com/video-upload/v27.0/2375982879823665",
   "uploaded": true,
   "finished": true,
   "cover_set": true,
   "scheduled_for": "2026-12-30T19:00:00+05:00",
-  "url": "https://www.facebook.com/reel/1194345756388919",
-  "when": "2026-12-28T22:48:06"
+  "url": "https://www.facebook.com/reel/2375982879823665",
+  "state": "done",
+  "when": "2026-12-30T01:23:54",
+  "comment_id": "2375982879823665_1830695311488461"
  },
  "wn3|fb": {
   "season": 3,
@@ -588,6 +589,7 @@
   "ig_res": "1080p link",
   "media_id": "18108825125552125",
   "url": "https://www.instagram.com/reel/DhkuldayZ2X/",
-  "when": "2026-12-30T19:00:13"
+  "when": "2026-12-30T19:00:13",
+  "comment_id": "17920189338577201"
  }
 }
