@@ -1,26 +1,26 @@
 {
- "made": "2026-12-30T23:56:40",
+ "made": "2026-12-31T00:25:47",
  "files": [
   {
    "rel": "output/package/s3/wn3.json",
    "asset": "output__package__s3__wn3.json",
    "size": 5143,
-   "mtime": 1798576205.0595098,
+   "mtime": 1798658250.1749856,
    "sha256": "71624a87ebc0f672d2cead67eed8e788edacc66ad48f95325f5fbdab9974d6a0"
   },
   {
    "rel": "pieces/wn3/renders/final.mp4",
    "asset": "pieces__wn3__renders__final.mp4",
-   "size": 14864955,
-   "mtime": 1798575975.559238,
-   "sha256": "a3c34dc26e2f4440c9a60a24369a77899764216a50584e150a0c0583c5801b10"
+   "size": 14867814,
+   "mtime": 1798657689.9657,
+   "sha256": "535bba43d7cba61959307790176c0e5d0659cb415e3b23189764fbf60ad5f7b2"
   },
   {
    "rel": "output/qc/wn3.json",
    "asset": "output__qc__wn3.json",
    "size": 9210,
-   "mtime": 1798576193.4723184,
-   "sha256": "001eab8304b0b84ec43d7dd1a2a5751ee89da674b3698f413f33e9e326634eca"
+   "mtime": 1798658237.0115333,
+   "sha256": "74e70df3a3048e711a51e3a76b20db55bf6e44ec9c377afcd0269f8efb8a7857"
   },
   {
    "rel": "output/package/s3/wn3.jpg",
@@ -32,23 +32,23 @@
   {
    "rel": "output/package/s3/wn4.json",
    "asset": "output__package__s3__wn4.json",
-   "size": 5150,
-   "mtime": 1798576382.6005602,
-   "sha256": "16ac071f0f74c42c83dfa05c763897d95d2fbbd1a495257fc67f800dd67fd033"
+   "size": 5129,
+   "mtime": 1798658397.0117471,
+   "sha256": "6d9f523850f5c3b6fc17fea3f09b32ba532b1f2b2d15bf85ba3a409d590cc871"
   },
   {
    "rel": "pieces/wn4/renders/final.mp4",
    "asset": "pieces__wn4__renders__final.mp4",
-   "size": 13984114,
-   "mtime": 1798576055.8042889,
-   "sha256": "b12b6cfd3d43a99ec3ba54fe33d69332a8fd8356ad5f98a02c3319da2b73b77c"
+   "size": 13977992,
+   "mtime": 1798657775.6022105,
+   "sha256": "39afdad98eeb56a3d6860e82b0ba719c71948bd0b67c967cc2a9c6913628ee89"
   },
   {
    "rel": "output/qc/wn4.json",
    "asset": "output__qc__wn4.json",
    "size": 9068,
-   "mtime": 1798576367.3596072,
-   "sha256": "649c6be97935fcda515cc9df865617f26d8ffdef6f5d52e0dbfaf6a9f35f5194"
+   "mtime": 1798658388.80044,
+   "sha256": "ab0c8498399b224c64510f3bbf42ceaf361b731e7e8f6cd6a5cd6166d99fd7bf"
   },
   {
    "rel": "output/package/s3/wn4.jpg",
@@ -61,22 +61,22 @@
    "rel": "output/package/s3/wn5.json",
    "asset": "output__package__s3__wn5.json",
    "size": 5137,
-   "mtime": 1798576543.7127118,
-   "sha256": "997d99db859c62a1ecfc254f7c113e3bdabff991719ecd100ae5d23c30845933"
+   "mtime": 1798658499.7710795,
+   "sha256": "969b235a04ee15beeb0d6082c366e0f734fb6cc273403a34aac090c58fb19543"
   },
   {
    "rel": "pieces/wn5/renders/final.mp4",
    "asset": "pieces__wn5__renders__final.mp4",
-   "size": 13742658,
-   "mtime": 1798576122.338493,
-   "sha256": "45c38cc22989871f62f4b37fbd3cbf665ce860f7b8d4b37db5825ccb89dbe774"
+   "size": 13742004,
+   "mtime": 1798657847.3772442,
+   "sha256": "5d542b1af0fdff351a774d7ed580e4bff1451875b8a219f445d8ab1132836e2d"
   },
   {
    "rel": "output/qc/wn5.json",
    "asset": "output__qc__wn5.json",
    "size": 9214,
-   "mtime": 1798576531.9643788,
-   "sha256": "4e719068d0e2c9e7f9484a9b43cba3ae5925bcb04b1e7357eb1c820018689e45"
+   "mtime": 1798658491.9731102,
+   "sha256": "3011e52358d9534ce2c74233d075139469e9d3952c8cb25bb5e92739cadfe6a0"
   },
   {
    "rel": "output/package/s3/wn5.jpg",
@@ -89,22 +89,22 @@
    "rel": "output/package/s3/wn6.json",
    "asset": "output__package__s3__wn6.json",
    "size": 5181,
-   "mtime": 1798576884.1979713,
-   "sha256": "dd36e9060b5ddd31fb3576ba2697c8ce999eb7efd7f5fa2d866892657c27a864"
+   "mtime": 1798658605.1069114,
+   "sha256": "65c20ae52ad2d077ee126debf8be7f3e912ec75e218debdd55c4e952c65bacce"
   },
   {
    "rel": "pieces/wn6/renders/final.mp4",
    "asset": "pieces__wn6__renders__final.mp4",
-   "size": 12938455,
-   "mtime": 1798576243.3230658,
-   "sha256": "00a62dbf5c71372d0a29687e12ea8eed1cec531b623c4b354234e0a02dd8f2fb"
+   "size": 12939945,
+   "mtime": 1798658009.6490016,
+   "sha256": "e65ed68f353c14e187b13bd5e9806e462336c78bf3593614e091909c9851e2fd"
   },
   {
    "rel": "output/qc/wn6.json",
    "asset": "output__qc__wn6.json",
    "size": 9084,
-   "mtime": 1798576826.3400521,
-   "sha256": "4f785e91a6e3ef1c86058033b2e74d18c96217dd4fddfdde4b2a1fac2b21a789"
+   "mtime": 1798658599.8075523,
+   "sha256": "e630550e1f84edf0cb2265fa2833a3e0784d8862f207678c3f5ef1263b79d09b"
   },
   {
    "rel": "output/package/s3/wn6.jpg",
