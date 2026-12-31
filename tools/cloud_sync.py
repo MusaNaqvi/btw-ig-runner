@@ -256,7 +256,8 @@ def release(B, dry):
 
 
 # repo path -> laptop path: what the runner needs (the project folder itself is never a git repo)
-CODE = {'tools/meta_upload.py': 'tools/meta_upload.py', 'tools/meta_upload.json': 'tools/meta_upload.json',
+CODE = {'tools/track_credit.py': 'tools/track_credit.py',      # first: meta_upload.py imports it
+        'tools/meta_upload.py': 'tools/meta_upload.py', 'tools/meta_upload.json': 'tools/meta_upload.json',
         'tools/yt_upload.py': 'tools/yt_upload.py', 'tools/yt_upload.json': 'tools/yt_upload.json',
         'tools/cloud_sync.py': 'tools/cloud_sync.py', 'README.md': 'cloud/README.md', '.gitignore': 'cloud/.gitignore',
         '.github/workflows/ig-post.yml': 'cloud/.github/workflows/ig-post.yml',
