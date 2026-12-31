@@ -1,34 +1,6 @@
 {
- "made": "2026-12-31T06:22:09",
+ "made": "2026-12-31T19:05:13",
  "files": [
-  {
-   "rel": "output/package/s3/wn3.json",
-   "asset": "output__package__s3__wn3.json",
-   "size": 5457,
-   "mtime": 1798680063.9804509,
-   "sha256": "4665f0d708fc03ec13e3467ada1756280018be1ad7db308c1bfcc5245fd122b1"
-  },
-  {
-   "rel": "pieces/wn3/renders/final.mp4",
-   "asset": "pieces__wn3__renders__final.mp4",
-   "size": 14867814,
-   "mtime": 1798657689.9657,
-   "sha256": "535bba43d7cba61959307790176c0e5d0659cb415e3b23189764fbf60ad5f7b2"
-  },
-  {
-   "rel": "output/qc/wn3.json",
-   "asset": "output__qc__wn3.json",
-   "size": 9210,
-   "mtime": 1798658237.0115333,
-   "sha256": "74e70df3a3048e711a51e3a76b20db55bf6e44ec9c377afcd0269f8efb8a7857"
-  },
-  {
-   "rel": "output/package/s3/wn3.jpg",
-   "asset": "output__package__s3__wn3.jpg",
-   "size": 170055,
-   "mtime": 1798479668.537574,
-   "sha256": "0f5772b9c3bd6a8251b845d3acae4cf6f5c55ae0fae3d2712d09cc2cd9d5c0cf"
-  },
   {
    "rel": "output/package/s3/wn4.json",
    "asset": "output__package__s3__wn4.json",
