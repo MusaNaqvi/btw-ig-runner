@@ -21,6 +21,7 @@ import datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from yt_upload import ROOT, gate, jload, jsave, say, packages  # noqa: E402
+import track_credit  # noqa: E402
 
 CFG = json.load(open(os.path.join(ROOT, 'tools', 'meta_upload.json'), encoding='utf-8'))
 LOG = os.path.join(ROOT, 'output', 'upload', 'meta-log.json')
@@ -536,12 +537,13 @@ def granted():
 
 
 def comment_text(meta, posted_caption):
-    """pinned_comment, plus the Music: credit line when the live caption does not carry it (posts made before
+    """pinned_comment, plus every Music: credit line the live caption does not carry (posts made before
     the credit fix, e.g. LL1 on IG). Empty = nothing to say."""
     parts = [meta.get('pinned_comment') or '']
     credit = [ln for ln in (meta.get('ig_caption') or meta.get('description') or '').split('\n') if ln.startswith('Music:')]
-    if credit and credit[0] not in (posted_caption or ''):
-        parts.append(credit[0])
+    gone = track_credit.missing(posted_caption, credit)
+    if gone:
+        parts.append('\n'.join(gone))
     return '\n\n'.join(p for p in parts if p).strip()
 
 
