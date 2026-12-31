@@ -544,7 +544,7 @@ def verify(piece, test=False):
            'in_playlist': in_pl, 'playlist': e.get('playlist'),
            'problem': st.get('failureReason') or st.get('rejectionReason')}
     want_private = test or not e.get('publish_at')
-    ok = (res['title_ok'] and in_pl and res['made_for_kids'] is False and not res['problem']
+    ok = (res['title_ok'] and (in_pl or not e.get('playlist')) and res['made_for_kids'] is False and not res['problem']
           and res['upload'] in ('uploaded', 'processed') and (res['privacy'] == 'private' if want_private else True))
     e['verified'] = dict(res, ok=ok, when=dt.datetime.now().isoformat(timespec='seconds'))
     log[key] = e
