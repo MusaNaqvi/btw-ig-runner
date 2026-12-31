@@ -591,5 +591,50 @@
   "url": "https://www.instagram.com/reel/DhkuldayZ2X/",
   "when": "2026-12-30T19:00:13",
   "comment_id": "17920189338577201"
+ },
+ "solo-corn|fb": {
+  "season": 99,
+  "part": 1,
+  "title": "Five Seconds and the Corn Has You",
+  "mp4": "pieces/solo-corn/renders/final.mp4",
+  "state": "done",
+  "video_id": "1497241269277866",
+  "upload_uri": "https://rupload.facebook.com/video-upload/v27.0/1497241269277866",
+  "uploaded": true,
+  "finished": true,
+  "cover_set": true,
+  "scheduled_for": "2027-01-01T07:00:00+05:00",
+  "url": "https://www.facebook.com/reel/1497241269277866",
+  "when": "2026-12-31T06:08:18"
+ },
+ "solo-stair|fb": {
+  "season": 99,
+  "part": 1,
+  "title": "A Stair That Only Comes in the Dark",
+  "mp4": "pieces/solo-stair/renders/final.mp4",
+  "state": "done",
+  "video_id": "1802032830890997",
+  "upload_uri": "https://rupload.facebook.com/video-upload/v27.0/1802032830890997",
+  "uploaded": true,
+  "finished": true,
+  "cover_set": true,
+  "scheduled_for": "2027-01-02T07:00:00+05:00",
+  "url": "https://www.facebook.com/reel/1802032830890997",
+  "when": "2026-12-31T06:09:24"
+ },
+ "solo-notes|fb": {
+  "season": 99,
+  "part": 1,
+  "title": "Mum Tapped Twice From Twenty Miles Away",
+  "mp4": "pieces/solo-notes/renders/final.mp4",
+  "state": "done",
+  "video_id": "2123565478330075",
+  "upload_uri": "https://rupload.facebook.com/video-upload/v27.0/2123565478330075",
+  "uploaded": true,
+  "finished": true,
+  "cover_set": true,
+  "scheduled_for": "2027-01-03T07:00:00+05:00",
+  "url": "https://www.facebook.com/reel/2123565478330075",
+  "when": "2026-12-31T06:11:06"
  }
 }
