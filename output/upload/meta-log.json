@@ -658,10 +658,13 @@
   "part": 1,
   "title": "Five Seconds and the Corn Has You",
   "mp4": "pieces/solo-corn/renders/final.mp4",
-  "state": "posting",
+  "state": "done",
   "cover_photo": "122112868383577887",
   "container": "18195408442410563",
   "uploaded": true,
-  "ig_res": "1080p link"
+  "ig_res": "1080p link",
+  "media_id": "17958178437083711",
+  "url": "https://www.instagram.com/reel/Dhokm4Esu0F/",
+  "when": "2027-01-01T07:00:10"
  }
 }
