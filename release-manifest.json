@@ -1,5 +1,5 @@
 {
- "made": "2026-12-31T19:05:13",
+ "made": "2027-01-01T07:05:13",
  "files": [
   {
    "rel": "output/package/s3/wn4.json",
@@ -308,34 +308,6 @@
    "size": 172559,
    "mtime": 1798512064.6509886,
    "sha256": "d6c524d60ed92b3b52d3dd2d53fc7bd54a6d0a596340edc6f3c56121f825bcd0"
-  },
-  {
-   "rel": "output/package/s99/solo-corn.json",
-   "asset": "output__package__s99__solo-corn.json",
-   "size": 5242,
-   "mtime": 1798679195.7343042,
-   "sha256": "08fe119e5714f95501405841c263d846826a3e1be3adfbb3b09530764b9ace83"
-  },
-  {
-   "rel": "pieces/solo-corn/renders/final.mp4",
-   "asset": "pieces__solo-corn__renders__final.mp4",
-   "size": 17980381,
-   "mtime": 1798670871.9714148,
-   "sha256": "e909e0db7045be3b0884d2db236adbadbed5497380e1d25c24779699773d1a58"
-  },
-  {
-   "rel": "output/qc/solo-corn.json",
-   "asset": "output__qc__solo-corn.json",
-   "size": 9360,
-   "mtime": 1798671190.1685395,
-   "sha256": "6396b187db82f3fb38f6cbe24065870229af6edb405319e453c480f24f788c9a"
-  },
-  {
-   "rel": "output/dryrun/package/s99/solo-corn.jpg",
-   "asset": "output__dryrun__package__s99__solo-corn.jpg",
-   "size": 123702,
-   "mtime": 1798677759.2006376,
-   "sha256": "544e470e92a6c01a206d7b5ee731b2cc42a1d5c740b7869b43606e09fb7e1c78"
   },
   {
    "rel": "output/package/s99/solo-notes.json",
