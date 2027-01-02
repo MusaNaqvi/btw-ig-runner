@@ -1,5 +1,5 @@
 {
- "made": "2027-01-01T19:05:17",
+ "made": "2027-01-02T07:05:12",
  "files": [
   {
    "rel": "output/package/s3/wn5.json",
@@ -308,34 +308,6 @@
    "size": 172007,
    "mtime": 1798678624.689983,
    "sha256": "3555738daf1addf6845bec51940a0dd244242778848ca523e230f8aa6f9dde91"
-  },
-  {
-   "rel": "output/package/s99/solo-stair.json",
-   "asset": "output__package__s99__solo-stair.json",
-   "size": 5036,
-   "mtime": 1798679298.4758995,
-   "sha256": "4b3fa74b141bd94e3d2020e927e80eecc5b30d1b2226e7c5ca53f49ba7402b52"
-  },
-  {
-   "rel": "pieces/solo-stair/renders/final.mp4",
-   "asset": "pieces__solo-stair__renders__final.mp4",
-   "size": 11584225,
-   "mtime": 1798677362.7853777,
-   "sha256": "3a020fccf4d0b8e502a1c806f3da58461891eb3073a99bedec87fd232f4d7072"
-  },
-  {
-   "rel": "output/qc/solo-stair.json",
-   "asset": "output__qc__solo-stair.json",
-   "size": 9508,
-   "mtime": 1798677438.815264,
-   "sha256": "5e3b94a782ca31bef650f3f5e57d5297e7e1fd988555a2287bb40b7e7eb76d5d"
-  },
-  {
-   "rel": "output/dryrun/package/s99/solo-stair.jpg",
-   "asset": "output__dryrun__package__s99__solo-stair.jpg",
-   "size": 130057,
-   "mtime": 1798677771.8359177,
-   "sha256": "83452398cca3b524204a5efbe8d41b9738cd924eb0c7a1bb8a9c0828e86cff18"
   }
  ]
 }
